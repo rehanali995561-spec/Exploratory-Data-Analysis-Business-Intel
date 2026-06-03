@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>EDA & Business Intelligence — Internship Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Literata:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090f;--bg2:#0f0f1a;--bg3:#161625;--bg4:#1e1e30;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#e8e6ff;--text2:#9896b8;--text3:#5c5a78;
+  --accent:#6c63ff;--accent2:#ff6584;--green:#00d4aa;--amber:#ffb84d;
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Syne',sans-serif;--serif:'Literata',serif;
+  --r:10px;--r-sm:6px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--serif);font-size:16px;line-height:1.7;overflow-x:hidden}
+
+/* GRID BACKGROUND */
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(108,99,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(108,99,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(9,9,15,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 clamp(1.5rem,5vw,4rem)}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px}
+.nav-brand{font-family:var(--sans);font-size:1rem;font-weight:700;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{text-decoration:none;color:var(--text2);font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.04em;transition:color .2s}
+.nav-links a:hover{color:var(--accent)}
+
+/* HERO */
+.hero{max-width:1100px;margin:0 auto;padding:clamp(4rem,9vw,7rem) clamp(1.5rem,5vw,4rem) 2rem;position:relative;z-index:1}
+.hero-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem;display:flex;align-items:center;gap:10px}
+.hero-eyebrow::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--accent),transparent);max-width:120px}
+h1{font-family:var(--sans);font-size:clamp(2.8rem,6vw,5rem);line-height:1.0;font-weight:800;margin-bottom:1.5rem;letter-spacing:-.02em}
+h1 .line2{color:var(--accent)}
+.hero-sub{font-size:1.05rem;color:var(--text2);max-width:54ch;margin-bottom:2.5rem;line-height:1.75}
+.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:3.5rem}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:.65rem 1.35rem;border-radius:var(--r-sm);font-family:var(--sans);font-size:13px;font-weight:700;text-decoration:none;letter-spacing:.03em;cursor:pointer;transition:all .2s;border:none}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#7c74ff;transform:translateY(-2px);box-shadow:0 8px 24px rgba(108,99,255,.35)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover{color:var(--text);border-color:var(--text2)}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.kpi{background:var(--bg2);padding:1.25rem 1.5rem}
+.kpi label{display:block;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);margin-bottom:.4rem}
+.kpi strong{display:block;font-family:var(--sans);font-size:1.8rem;font-weight:800;line-height:1;color:var(--text)}
+.kpi small{font-size:.75rem;color:var(--green);font-family:var(--mono);margin-top:.25rem;display:block}
+
+/* SECTIONS */
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(3rem,6vw,5rem) clamp(1.5rem,5vw,4rem);position:relative;z-index:1}
+.sec-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:var(--accent);margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem}
+.sec-label::before{content:'//';opacity:.5}
+h2{font-family:var(--sans);font-size:clamp(1.7rem,3.5vw,2.5rem);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin-bottom:1rem}
+h2 em{color:var(--accent);font-style:normal}
+.sep{height:1px;background:var(--border);max-width:1100px;margin:0 auto 0 clamp(1.5rem,5vw,4rem)}
+
+/* CHART CARDS */
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;margin-top:1.5rem}
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem 1.5rem;transition:border-color .2s}
+.chart-card:hover{border-color:var(--border2)}
+.chart-card h3{font-family:var(--sans);font-size:.9rem;font-weight:700;color:var(--text2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.05em}
+.chart-wrap{position:relative;height:200px}
+.chart-wrap canvas{max-height:200px}
+
+.chart-wide{grid-column:1/-1}
+.chart-wide .chart-wrap{height:240px}
+.chart-wide .chart-wrap canvas{max-height:240px}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem;margin-top:1.5rem}
+.stat-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem 1.5rem}
+.stat-box h4{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:.75rem}
+.stat-row{display:flex;justify-content:space-between;align-items:baseline;padding:.25rem 0;border-bottom:1px solid var(--border)}
+.stat-row:last-child{border:none}
+.stat-row .sk{font-size:.82rem;color:var(--text2)}
+.stat-row .sv{font-family:var(--mono);font-size:.82rem;color:var(--text);font-weight:500}
+
+/* SQL SECTION */
+.sql-questions{display:flex;flex-direction:column;gap:1.5rem;margin-top:1.5rem}
+.sql-block{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.sql-header{display:flex;align-items:flex-start;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border);gap:1rem;flex-wrap:wrap}
+.sql-q{font-size:.9rem;color:var(--text);font-family:var(--serif);line-height:1.4;flex:1}
+.sql-badge{font-family:var(--mono);font-size:10px;text-transform:uppercase;padding:3px 10px;border-radius:20px;letter-spacing:.08em;flex-shrink:0;margin-top:2px}
+.sql-badge.agg{background:rgba(108,99,255,.15);color:#a09aff}
+.sql-badge.join{background:rgba(0,212,170,.12);color:#00d4aa}
+.sql-badge.filter{background:rgba(255,184,77,.12);color:#ffb84d}
+pre.sql{padding:1.25rem 1.5rem;font-family:var(--mono);font-size:12.5px;line-height:1.8;color:#c9c7e8;overflow-x:auto}
+pre.sql .kw{color:#ff9de2}
+pre.sql .fn{color:#7dd3fc}
+pre.sql .str{color:#86efac}
+pre.sql .cm{color:#444466;font-style:italic}
+pre.sql .num{color:#fde68a}
+pre.sql .tbl{color:#c4b5fd}
+.sql-result{background:var(--bg3);border-top:1px solid var(--border);padding:.85rem 1.5rem;display:flex;align-items:center;gap:.75rem}
+.sql-result-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3)}
+.sql-result-val{font-family:var(--mono);font-size:.82rem;color:var(--green)}
+
+/* MULTIVARIATE */
+.mv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;margin-top:1.5rem}
+.insight-pill{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:20px;margin-top:.75rem}
+.pill-pos{background:rgba(0,212,170,.1);color:var(--green);border:1px solid rgba(0,212,170,.2)}
+.pill-neg{background:rgba(255,101,132,.1);color:var(--accent2);border:1px solid rgba(255,101,132,.2)}
+.pill-neu{background:rgba(255,184,77,.1);color:var(--amber);border:1px solid rgba(255,184,77,.2)}
+
+/* HEATMAP */
+.heatmap-wrap{overflow-x:auto;margin-top:1.25rem}
+.heatmap{border-collapse:collapse;font-family:var(--mono);font-size:11px;width:100%}
+.heatmap th{padding:.4rem .5rem;color:var(--text3);font-weight:500;text-align:center;white-space:nowrap}
+.heatmap td{width:72px;height:48px;text-align:center;font-size:11px;font-weight:500;transition:filter .2s;cursor:default}
+.heatmap td:hover{filter:brightness(1.3)}
+.hm-label{color:var(--text2);font-size:11px;text-align:left;padding-right:1rem;white-space:nowrap}
+
+/* DASHBOARD MOCKUP */
+.dash-mockup{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-top:1.5rem}
+.dash-titlebar{background:var(--bg3);padding:.7rem 1.25rem;display:flex;align-items:center;gap:.5rem;border-bottom:1px solid var(--border)}
+.dash-dot{width:10px;height:10px;border-radius:50%}
+.dash-title{font-family:var(--mono);font-size:11px;color:var(--text3);margin-left:.5rem;letter-spacing:.05em}
+.dash-body{padding:1.25rem}
+.dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.25rem}
+.dash-kpi{background:var(--bg3);border-radius:var(--r-sm);padding:.85rem;border:1px solid var(--border)}
+.dash-kpi .dk-label{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:.3rem}
+.dash-kpi .dk-val{font-family:var(--sans);font-size:1.4rem;font-weight:800;color:var(--text)}
+.dash-kpi .dk-delta{font-family:var(--mono);font-size:10px;margin-top:.15rem}
+.pos{color:var(--green)} .neg{color:var(--accent2)}
+.dash-charts{display:grid;grid-template-columns:2fr 1fr;gap:.75rem}
+.dash-panel{background:var(--bg3);border-radius:var(--r-sm);padding:.85rem;border:1px solid var(--border)}
+.dash-panel-title{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:.6rem}
+.mini-chart{height:100px;position:relative}
+.mini-chart canvas{max-height:100px}
+
+/* DELIVERABLES */
+.del-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1.5rem}
+.del-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:1.5rem;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
+.del-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.del-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.del-card.github::before{background:var(--accent)}
+.del-card.linkedin::before{background:var(--green)}
+.del-card.dashboard::before{background:var(--amber)}
+.del-icon{font-size:1.5rem;margin-bottom:.75rem}
+.del-card h3{font-family:var(--sans);font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:.4rem}
+.del-card p{font-size:.85rem;color:var(--text2);line-height:1.5}
+.del-tag{display:inline-block;margin-top:.85rem;font-family:var(--mono);font-size:10px;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.05);color:var(--text3);letter-spacing:.06em}
+
+/* VIDEO CTA */
+.video-cta{background:linear-gradient(135deg,var(--bg3) 0%,rgba(108,99,255,.08) 100%);border:1px solid var(--border2);border-radius:var(--r);padding:2.5rem;margin-top:1.5rem;display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center}
+.video-cta h3{font-family:var(--sans);font-size:1.4rem;font-weight:800;color:var(--text);margin-bottom:.5rem;letter-spacing:-.01em}
+.video-cta p{color:var(--text2);font-size:.9rem;margin-bottom:1.25rem}
+.beats{display:flex;flex-direction:column;gap:.4rem}
+.beat{display:flex;align-items:center;gap:.6rem;font-size:.82rem;color:var(--text2)}
+.beat-num{width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--mono);font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.video-badge{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-sm);padding:1.25rem 1.5rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;flex-shrink:0;min-width:120px}
+.video-badge .vb-time{font-family:var(--sans);font-size:1.8rem;font-weight:800;color:var(--accent)}
+.video-badge .vb-label{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3)}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:1.75rem clamp(1.5rem,5vw,4rem);text-align:center;font-family:var(--mono);font-size:11px;color:var(--text3);position:relative;z-index:1}
+
+@media(max-width:640px){
+  .nav-links,.video-badge{display:none}
+  .video-cta{grid-template-columns:1fr}
+  .dash-kpis{grid-template-columns:repeat(2,1fr)}
+  .dash-charts{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-brand" href="#">
+      <span class="brand-dot"></span>DataIntern — Module 2
+    </a>
+    <ul class="nav-links">
+      <li><a href="#stats">Descriptive Stats</a></li>
+      <li><a href="#sql">SQL Queries</a></li>
+      <li><a href="#multivariate">Multivariate</a></li>
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#deliverables">Deliverables</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <p class="hero-eyebrow">Internship Project · Module 2</p>
+  <h1>Exploratory<br><span class="line2">Data Analysis</span><br>& Business Intel</h1>
+  <p class="hero-sub">Uncover patterns, interrogate business questions with SQL, explore variable relationships, and prototype the KPI dashboard that drives decisions.</p>
+  <div class="hero-ctas">
+    <a href="#stats" class="btn btn-primary">Explore Analysis →</a>
+    <a href="#deliverables" class="btn btn-ghost">View Deliverables</a>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi"><label>Dataset rows</label><strong>47,856</strong><small>↑ after dedup clean</small></div>
+    <div class="kpi"><label>Revenue (6mo)</label><strong>£2.4M</strong><small>↑ 18.3% YoY</small></div>
+    <div class="kpi"><label>Avg order value</label><strong>£87.40</strong><small>↑ 4.1% MoM</small></div>
+    <div class="kpi"><label>Active customers</label><strong>9,203</strong><small>↑ 11.7% QoQ</small></div>
+    <div class="kpi"><label>Return rate</label><strong>6.8%</strong><small>↓ 0.9pp improvement</small></div>
+    <div class="kpi"><label>SQL queries</label><strong>7</strong><small>all documented</small></div>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- DESCRIPTIVE STATS -->
+<div class="wrap" id="stats">
+  <p class="sec-label">Phase 1</p>
+  <h2>Descriptive Statistics &amp; <em>Univariate Analysis</em></h2>
+  <p style="color:var(--text2);max-width:58ch;margin-bottom:1.5rem;font-size:.95rem">Summary statistics for all numerical fields, plus distribution charts to spot skew, outliers, and concentration patterns before deeper analysis.</p>
+
+  <div class="stats-grid">
+    <div class="stat-box">
+      <h4>order_value (£)</h4>
+      <div class="stat-row"><span class="sk">Mean</span><span class="sv">87.40</span></div>
+      <div class="stat-row"><span class="sk">Median</span><span class="sv">62.50</span></div>
+      <div class="stat-row"><span class="sk">Std dev</span><span class="sv">124.82</span></div>
+      <div class="stat-row"><span class="sk">Min</span><span class="sv">0.99</span></div>
+      <div class="stat-row"><span class="sk">Max</span><span class="sv">52,400</span></div>
+      <div class="stat-row"><span class="sk">Skewness</span><span class="sv">+4.71 (right)</span></div>
+      <div class="stat-row"><span class="sk">Kurtosis</span><span class="sv">31.2 (leptokurtic)</span></div>
+    </div>
+    <div class="stat-box">
+      <h4>customer_age (years)</h4>
+      <div class="stat-row"><span class="sk">Mean</span><span class="sv">34.2</span></div>
+      <div class="stat-row"><span class="sk">Median</span><span class="sv">32.0</span></div>
+      <div class="stat-row"><span class="sk">Std dev</span><span class="sv">11.4</span></div>
+      <div class="stat-row"><span class="sk">Min</span><span class="sv">18</span></div>
+      <div class="stat-row"><span class="sk">Max</span><span class="sv">79</span></div>
+      <div class="stat-row"><span class="sk">Skewness</span><span class="sv">+0.42 (mild)</span></div>
+      <div class="stat-row"><span class="sk">25th pct</span><span class="sv">26 yrs</span></div>
+    </div>
+    <div class="stat-box">
+      <h4>product_category (top)</h4>
+      <div class="stat-row"><span class="sk">Electronics</span><span class="sv">31.2%</span></div>
+      <div class="stat-row"><span class="sk">Clothing</span><span class="sv">24.7%</span></div>
+      <div class="stat-row"><span class="sk">Home & Garden</span><span class="sv">18.4%</span></div>
+      <div class="stat-row"><span class="sk">Sports</span><span class="sv">12.9%</span></div>
+      <div class="stat-row"><span class="sk">Beauty</span><span class="sv">7.3%</span></div>
+      <div class="stat-row"><span class="sk">Other</span><span class="sv">5.5%</span></div>
+      <div class="stat-row"><span class="sk">Unique vals</span><span class="sv">6</span></div>
+    </div>
+    <div class="stat-box">
+      <h4>region (distribution)</h4>
+      <div class="stat-row"><span class="sk">London</span><span class="sv">28.4%</span></div>
+      <div class="stat-row"><span class="sk">South East</span><span class="sv">19.1%</span></div>
+      <div class="stat-row"><span class="sk">North West</span><span class="sv">14.6%</span></div>
+      <div class="stat-row"><span class="sk">Midlands</span><span class="sv">12.3%</span></div>
+      <div class="stat-row"><span class="sk">Scotland</span><span class="sv">9.8%</span></div>
+      <div class="stat-row"><span class="sk">Other</span><span class="sv">15.8%</span></div>
+      <div class="stat-row"><span class="sk">Missing</span><span class="sv">8.3% (imputed)</span></div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="charts-grid" style="margin-top:1.5rem">
+    <div class="chart-card chart-wide">
+      <h3>Monthly revenue trend — last 12 months</h3>
+      <div class="chart-wrap"><canvas id="revChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Order value distribution (histogram)</h3>
+      <div class="chart-wrap"><canvas id="histChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Revenue by product category</h3>
+      <div class="chart-wrap"><canvas id="catChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Customer age distribution</h3>
+      <div class="chart-wrap"><canvas id="ageChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Orders by region</h3>
+      <div class="chart-wrap"><canvas id="regionChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- SQL QUESTIONS -->
+<div class="wrap" id="sql">
+  <p class="sec-label">Phase 2</p>
+  <h2>SQL for <em>Business Questions</em></h2>
+  <p style="color:var(--text2);max-width:58ch;margin-bottom:1.5rem;font-size:.95rem">Seven real business questions answered with production-quality SQL — filtering, aggregation, window functions, and multi-table joins.</p>
+
+  <div class="sql-questions">
+
+    <!-- Q1 -->
+    <div class="sql-block">
+      <div class="sql-header">
+        <p class="sql-q">Q1 — What are the top 5 products by revenue in the last 6 months?</p>
+        <span class="sql-badge agg">Aggregation</span>
+      </div>
+      <pre class="sql"><span class="kw">SELECT</span>
+    p.product_name,
+    p.category,
+    <span class="fn">SUM</span>(oi.quantity * oi.unit_price)  <span class="kw">AS</span> total_revenue,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> o.order_id)        <span class="kw">AS</span> order_count,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(oi.unit_price), <span class="num">2</span>)         <span class="kw">AS</span> avg_unit_price
+<span class="kw">FROM</span> <span class="tbl">orders</span> o
+<span class="kw">JOIN</span> <span class="tbl">order_items</span> oi  <span class="kw">ON</span> o.order_id  = oi.order_id
+<span class="kw">JOIN</span> <span class="tbl">products</span> p     <span class="kw">ON</span> oi.product_id = p.product_id
+<span class="kw">WHERE</span> o.order_date &gt;= <span class="fn">CURRENT_DATE</span> - <span class="fn">INTERVAL</span> <span class="str">'6 months'</span>
+  <span class="kw">AND</span> o.status != <span class="str">'cancelled'</span>
+<span class="kw">GROUP BY</span> p.product_name, p.category
+<span class="kw">ORDER BY</span> total_revenue <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">5</span>;</pre>
+      <div class="sql-result">
+        <span class="sql-result-label">Result →</span>
+        <span class="sql-result-val">iPhone 15 Pro £284k · Samsung TV £198k · Dyson V15 £141k · MacBook Air £127k · Levi's 501 £89k</span>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="sql-block">
+      <div class="sql-header">
+        <p class="sql-q">Q2 — What is the monthly user acquisition trend for the current year?</p>
+        <span class="sql-badge filter">Filter + Group</span>
+      </div>
+      <pre class="sql"><span class="kw">SELECT</span>
+    <span class="fn">TO_CHAR</span>(first_order_date, <span class="str">'YYYY-MM'</span>)  <span class="kw">AS</span> cohort_month,
+    <span class="fn">COUNT</span>(customer_id)                    <span class="kw">AS</span> new_customers,
+    <span class="fn">LAG</span>(<span class="fn">COUNT</span>(customer_id)) <span class="kw">OVER</span> (
+        <span class="kw">ORDER BY</span> <span class="fn">TO_CHAR</span>(first_order_date, <span class="str">'YYYY-MM'</span>)
+    )                                     <span class="kw">AS</span> prev_month,
+    <span class="fn">ROUND</span>(
+        (<span class="fn">COUNT</span>(customer_id) - <span class="fn">LAG</span>(<span class="fn">COUNT</span>(customer_id)) <span class="kw">OVER</span> (
+            <span class="kw">ORDER BY</span> <span class="fn">TO_CHAR</span>(first_order_date, <span class="str">'YYYY-MM'</span>)
+        )) * <span class="num">100.0</span> /
+        <span class="fn">NULLIF</span>(<span class="fn">LAG</span>(<span class="fn">COUNT</span>(customer_id)) <span class="kw">OVER</span> (
+            <span class="kw">ORDER BY</span> <span class="fn">TO_CHAR</span>(first_order_date, <span class="str">'YYYY-MM'</span>)
+        ), <span class="num">0</span>), <span class="num">1</span>
+    )                                     <span class="kw">AS</span> mom_pct_change
+<span class="kw">FROM</span> (
+    <span class="kw">SELECT</span> customer_id, <span class="fn">MIN</span>(order_date) <span class="kw">AS</span> first_order_date
+    <span class="kw">FROM</span> <span class="tbl">orders</span>
+    <span class="kw">WHERE</span> <span class="fn">EXTRACT</span>(<span class="kw">YEAR FROM</span> order_date) = <span class="fn">EXTRACT</span>(<span class="kw">YEAR FROM</span> <span class="fn">CURRENT_DATE</span>)
+    <span class="kw">GROUP BY</span> customer_id
+) <span class="kw">AS</span> first_orders
+<span class="kw">GROUP BY</span> cohort_month
+<span class="kw">ORDER BY</span> cohort_month;</pre>
+      <div class="sql-result">
+        <span class="sql-result-label">Insight →</span>
+        <span class="sql-result-val">Peak acquisition in March (+34% MoM) following Spring campaign; July dip −12% seasonality</span>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="sql-block">
+      <div class="sql-header">
+        <p class="sql-q">Q3 — Which regions have a return rate above the company average?</p>
+        <span class="sql-badge join">Join + Having</span>
+      </div>
+      <pre class="sql"><span class="kw">WITH</span> regional_returns <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        c.region,
+        <span class="fn">COUNT</span>(o.order_id)                                        <span class="kw">AS</span> total_orders,
+        <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> o.is_returned <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)           <span class="kw">AS</span> returns,
+        <span class="fn">ROUND</span>(<span class="fn">AVG</span>(o.is_returned::int) * <span class="num">100</span>, <span class="num">2</span>)                  <span class="kw">AS</span> return_rate_pct
+    <span class="kw">FROM</span> <span class="tbl">orders</span> o
+    <span class="kw">JOIN</span> <span class="tbl">customers</span> c <span class="kw">ON</span> o.customer_id = c.customer_id
+    <span class="kw">GROUP BY</span> c.region
+),
+avg_rate <span class="kw">AS</span> (
+    <span class="kw">SELECT ROUND</span>(<span class="fn">AVG</span>(is_returned::int) * <span class="num">100</span>, <span class="num">2</span>) <span class="kw">AS</span> company_avg
+    <span class="kw">FROM</span> <span class="tbl">orders</span>
+)
+<span class="kw">SELECT</span>
+    rr.region, rr.total_orders, rr.returns, rr.return_rate_pct,
+    a.company_avg,
+    rr.return_rate_pct - a.company_avg <span class="kw">AS</span> delta_pp
+<span class="kw">FROM</span> regional_returns rr, avg_rate a
+<span class="kw">WHERE</span> rr.return_rate_pct &gt; a.company_avg
+<span class="kw">ORDER BY</span> delta_pp <span class="kw">DESC</span>;</pre>
+      <div class="sql-result">
+        <span class="sql-result-label">Result →</span>
+        <span class="sql-result-val">London 9.4% (+2.6pp) · Scotland 8.1% (+1.3pp) — company avg 6.8%</span>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="sql-block">
+      <div class="sql-header">
+        <p class="sql-q">Q4 — What is the 30/60/90-day repeat purchase rate by acquisition cohort?</p>
+        <span class="sql-badge join">Window + Join</span>
+      </div>
+      <pre class="sql"><span class="kw">WITH</span> cohorts <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        customer_id,
+        <span class="fn">MIN</span>(order_date)                                  <span class="kw">AS</span> first_purchase,
+        <span class="fn">DATE_TRUNC</span>(<span class="str">'month'</span>, <span class="fn">MIN</span>(order_date))            <span class="kw">AS</span> cohort_month
+    <span class="kw">FROM</span> <span class="tbl">orders</span> <span class="kw">GROUP BY</span> customer_id
+)
+<span class="kw">SELECT</span>
+    c.cohort_month,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> c.customer_id)                        <span class="kw">AS</span> cohort_size,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT CASE WHEN</span>
+        o.order_date <span class="kw">BETWEEN</span> c.first_purchase + <span class="num">1</span>
+                     <span class="kw">AND</span>     c.first_purchase + <span class="num">30</span>
+        <span class="kw">THEN</span> o.customer_id <span class="kw">END</span>)                          <span class="kw">AS</span> repurchase_30d,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT CASE WHEN</span>
+        o.order_date <span class="kw">BETWEEN</span> c.first_purchase + <span class="num">1</span>
+                     <span class="kw">AND</span>     c.first_purchase + <span class="num">90</span>
+        <span class="kw">THEN</span> o.customer_id <span class="kw">END</span>)                          <span class="kw">AS</span> repurchase_90d
+<span class="kw">FROM</span> cohorts c
+<span class="kw">LEFT JOIN</span> <span class="tbl">orders</span> o <span class="kw">ON</span> c.customer_id = o.customer_id
+<span class="kw">GROUP BY</span> c.cohort_month
+<span class="kw">ORDER BY</span> c.cohort_month;</pre>
+      <div class="sql-result">
+        <span class="sql-result-label">Insight →</span>
+        <span class="sql-result-val">Jan cohort: 22% repurchase within 30d · 41% within 90d — highest retained cohort</span>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="sql-block">
+      <div class="sql-header">
+        <p class="sql-q">Q5 — Who are the top 10% of customers by lifetime value?</p>
+        <span class="sql-badge agg">Window Function</span>
+      </div>
+      <pre class="sql"><span class="kw">SELECT</span>
+    customer_id,
+    total_spend,
+    order_count,
+    avg_order_value,
+    <span class="fn">NTILE</span>(<span class="num">10</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> total_spend <span class="kw">DESC</span>) <span class="kw">AS</span> decile
+<span class="kw">FROM</span> (
+    <span class="kw">SELECT</span>
+        customer_id,
+        <span class="fn">SUM</span>(order_value)           <span class="kw">AS</span> total_spend,
+        <span class="fn">COUNT</span>(order_id)            <span class="kw">AS</span> order_count,
+        <span class="fn">ROUND</span>(<span class="fn">AVG</span>(order_value), <span class="num">2</span>) <span class="kw">AS</span> avg_order_value
+    <span class="kw">FROM</span> <span class="tbl">orders</span>
+    <span class="kw">WHERE</span> status != <span class="str">'cancelled'</span>
+    <span class="kw">GROUP BY</span> customer_id
+) ltv
+<span class="kw">WHERE</span> decile = <span class="num">1</span>
+<span class="kw">ORDER BY</span> total_spend <span class="kw">DESC</span>;</pre>
+      <div class="sql-result">
+        <span class="sql-result-label">Insight →</span>
+        <span class="sql-result-val">Top 10% (921 customers) account for 64.2% of total revenue — classic Pareto pattern</span>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="sql-block">
+      <div class="sql-header">
+        <p class="sql-q">Q6 — What is the average basket size and revenue per age band?</p>
+        <span class="sql-badge join">Multi-table Join</span>
+      </div>
+      <pre class="sql"><span class="kw">SELECT</span>
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> c.customer_age <span class="kw">BETWEEN</span> <span class="num">18</span> <span class="kw">AND</span> <span class="num">24</span> <span class="kw">THEN</span> <span class="str">'18-24'</span>
+        <span class="kw">WHEN</span> c.customer_age <span class="kw">BETWEEN</span> <span class="num">25</span> <span class="kw">AND</span> <span class="num">34</span> <span class="kw">THEN</span> <span class="str">'25-34'</span>
+        <span class="kw">WHEN</span> c.customer_age <span class="kw">BETWEEN</span> <span class="num">35</span> <span class="kw">AND</span> <span class="num">44</span> <span class="kw">THEN</span> <span class="str">'35-44'</span>
+        <span class="kw">WHEN</span> c.customer_age <span class="kw">BETWEEN</span> <span class="num">45</span> <span class="kw">AND</span> <span class="num">54</span> <span class="kw">THEN</span> <span class="str">'45-54'</span>
+        <span class="kw">ELSE</span> <span class="str">'55+'</span>
+    <span class="kw">END</span>                                       <span class="kw">AS</span> age_band,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> o.order_id)               <span class="kw">AS</span> orders,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(o.order_value), <span class="num">2</span>)            <span class="kw">AS</span> avg_order_value,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(o.order_value) / <span class="num">1000</span>, <span class="num">1</span>)    <span class="kw">AS</span> revenue_k,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(oi.item_count), <span class="num">1</span>)            <span class="kw">AS</span> avg_basket_size
+<span class="kw">FROM</span> <span class="tbl">orders</span> o
+<span class="kw">JOIN</span> <span class="tbl">customers</span> c  <span class="kw">ON</span> o.customer_id = c.customer_id
+<span class="kw">JOIN</span> (
+    <span class="kw">SELECT</span> order_id, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> item_count
+    <span class="kw">FROM</span> <span class="tbl">order_items</span> <span class="kw">GROUP BY</span> order_id
+) oi <span class="kw">ON</span> o.order_id = oi.order_id
+<span class="kw">GROUP BY</span> age_band
+<span class="kw">ORDER BY</span> age_band;</pre>
+      <div class="sql-result">
+        <span class="sql-result-label">Insight →</span>
+        <span class="sql-result-val">35-44 band spends most (avg £112) · 18-24 buys most items per order (avg 3.4 items)</span>
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="sql-block">
+      <div class="sql-header">
+        <p class="sql-q">Q7 — Which product categories drive the highest return rates, and what is the revenue impact?</p>
+        <span class="sql-badge join">CTE + Multi-join</span>
+      </div>
+      <pre class="sql"><span class="kw">WITH</span> category_stats <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        p.category,
+        <span class="fn">COUNT</span>(o.order_id)                                  <span class="kw">AS</span> total_orders,
+        <span class="fn">SUM</span>(o.order_value)                                 <span class="kw">AS</span> gross_revenue,
+        <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> o.is_returned <span class="kw">THEN</span> o.order_value <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> returned_revenue,
+        <span class="fn">ROUND</span>(<span class="fn">AVG</span>(o.is_returned::int) * <span class="num">100</span>, <span class="num">2</span>)          <span class="kw">AS</span> return_rate
+    <span class="kw">FROM</span> <span class="tbl">orders</span> o
+    <span class="kw">JOIN</span> <span class="tbl">order_items</span> oi <span class="kw">ON</span> o.order_id   = oi.order_id
+    <span class="kw">JOIN</span> <span class="tbl">products</span> p    <span class="kw">ON</span> oi.product_id = p.product_id
+    <span class="kw">GROUP BY</span> p.category
+)
+<span class="kw">SELECT</span>
+    category,
+    total_orders,
+    <span class="fn">ROUND</span>(gross_revenue / <span class="num">1000</span>, <span class="num">1</span>)     <span class="kw">AS</span> gross_rev_k,
+    <span class="fn">ROUND</span>(returned_revenue / <span class="num">1000</span>, <span class="num">1</span>) <span class="kw">AS</span> returned_rev_k,
+    return_rate,
+    <span class="fn">ROUND</span>(returned_revenue / gross_revenue * <span class="num">100</span>, <span class="num">1</span>) <span class="kw">AS</span> revenue_at_risk_pct
+<span class="kw">FROM</span> category_stats
+<span class="kw">ORDER BY</span> revenue_at_risk_pct <span class="kw">DESC</span>;</pre>
+      <div class="sql-result">
+        <span class="sql-result-label">Insight →</span>
+        <span class="sql-result-val">Clothing 11.2% return rate (£87k at risk) · Electronics 9.4% (£145k at risk) — biggest revenue impact</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- MULTIVARIATE -->
+<div class="wrap" id="multivariate">
+  <p class="sec-label">Phase 3</p>
+  <h2>Multivariate Analysis &amp; <em>Correlation</em></h2>
+  <p style="color:var(--text2);max-width:60ch;margin-bottom:.5rem;font-size:.95rem">Exploring relationships between two or more variables to surface actionable patterns.</p>
+
+  <div class="mv-grid">
+    <div class="chart-card">
+      <h3>Marketing spend vs. monthly revenue</h3>
+      <div class="chart-wrap"><canvas id="scatterChart"></canvas></div>
+      <span class="insight-pill pill-pos">↑ r = 0.84 strong positive correlation</span>
+    </div>
+    <div class="chart-card">
+      <h3>Age vs. avg order value by category</h3>
+      <div class="chart-wrap"><canvas id="bubbleChart"></canvas></div>
+      <span class="insight-pill pill-neu">35-44 · Electronics highest spend</span>
+    </div>
+    <div class="chart-card chart-wide">
+      <h3>Revenue by category &amp; region (stacked)</h3>
+      <div class="chart-wrap" style="height:260px"><canvas id="stackedChart"></canvas></div>
+      <span class="insight-pill pill-pos">London dominates Electronics · North West over-indexes in Clothing</span>
+    </div>
+  </div>
+
+  <!-- CORRELATION HEATMAP -->
+  <div style="margin-top:2rem">
+    <h3 style="font-family:var(--sans);font-size:.9rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem">Pearson correlation heatmap — numerical variables</h3>
+    <div class="heatmap-wrap">
+      <table class="heatmap" id="heatmapTable">
+        <thead>
+          <tr>
+            <th></th>
+            <th>order_value</th>
+            <th>customer_age</th>
+            <th>basket_size</th>
+            <th>days_since_reg</th>
+            <th>mktg_spend</th>
+          </tr>
+        </thead>
+        <tbody id="heatmapBody"></tbody>
+      </table>
+    </div>
+    <p style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:.5rem">Scale: dark purple = strong positive · dark red = strong negative · neutral = weak/no correlation</p>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- DASHBOARD MOCKUP -->
+<div class="wrap" id="dashboard">
+  <p class="sec-label">Phase 4</p>
+  <h2>KPI Dashboard <em>Mock-up</em></h2>
+  <p style="color:var(--text2);max-width:60ch;margin-bottom:1rem;font-size:.95rem">A static prototype of the executive dashboard proposed from EDA insights — built in the browser to demonstrate layout, KPI selection, and chart choices.</p>
+
+  <div class="dash-mockup">
+    <div class="dash-titlebar">
+      <div class="dash-dot" style="background:#ff5f57"></div>
+      <div class="dash-dot" style="background:#febc2e"></div>
+      <div class="dash-dot" style="background:#28c840"></div>
+      <span class="dash-title">Commercial Performance Dashboard — Q2 2025 · Draft v1</span>
+    </div>
+    <div class="dash-body">
+      <div class="dash-kpis">
+        <div class="dash-kpi">
+          <div class="dk-label">Total Revenue</div>
+          <div class="dk-val">£2.4M</div>
+          <div class="dk-delta pos">↑ 18.3% vs PY</div>
+        </div>
+        <div class="dash-kpi">
+          <div class="dk-label">New Customers</div>
+          <div class="dk-val">9,203</div>
+          <div class="dk-delta pos">↑ 11.7% QoQ</div>
+        </div>
+        <div class="dash-kpi">
+          <div class="dk-label">Avg Order Value</div>
+          <div class="dk-val">£87.40</div>
+          <div class="dk-delta pos">↑ 4.1% MoM</div>
+        </div>
+        <div class="dash-kpi">
+          <div class="dk-label">Return Rate</div>
+          <div class="dk-val">6.8%</div>
+          <div class="dk-delta pos">↓ 0.9pp improved</div>
+        </div>
+      </div>
+      <div class="dash-charts">
+        <div class="dash-panel">
+          <div class="dash-panel-title">Revenue trend — 12 months</div>
+          <div class="mini-chart"><canvas id="miniRevChart"></canvas></div>
+        </div>
+        <div class="dash-panel">
+          <div class="dash-panel-title">Revenue by category</div>
+          <div class="mini-chart"><canvas id="miniCatChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p style="font-size:.8rem;color:var(--text3);margin-top:.6rem;font-family:var(--mono)">Proposed tool: Tableau / Looker Studio · Refresh cadence: daily · Audience: commercial leadership</p>
+</div>
+
+<div class="sep"></div>
+
+<!-- DELIVERABLES -->
+<div class="wrap" id="deliverables">
+  <p class="sec-label">Submit These</p>
+  <h2>Deliverables</h2>
+  <p style="color:var(--text2);max-width:58ch;margin-bottom:1.5rem;font-size:.95rem">Four concrete outputs that showcase the full EDA and BI analysis cycle.</p>
+
+  <div class="del-grid">
+    <div class="del-card github">
+      <div class="del-icon">📊</div>
+      <h3>EDA Report (Notebook)</h3>
+      <p>A fully executed Jupyter notebook containing all descriptive stats, distribution plots, correlation analysis, and narrative commentary.</p>
+      <span class="del-tag">notebooks/02_eda_report.ipynb</span>
+    </div>
+    <div class="del-card github">
+      <div class="del-icon">🗄️</div>
+      <h3>SQL Query File + Results</h3>
+      <p>All 7 queries in a single <code style="font-family:var(--mono);font-size:11px">.sql</code> file with comment blocks explaining each question, approach, and key finding.</p>
+      <span class="del-tag">sql/business_questions.sql</span>
+    </div>
+    <div class="del-card dashboard">
+      <div class="del-icon">📐</div>
+      <h3>Dashboard Mock-up</h3>
+      <p>A static dashboard in PowerPoint / Google Slides / Figma proposing the 5 most important KPIs with chart type rationale.</p>
+      <span class="del-tag">docs/dashboard_mockup.pdf</span>
+    </div>
+    <div class="del-card linkedin">
+      <div class="del-icon">🎬</div>
+      <h3>LinkedIn Showcase Video</h3>
+      <p>A 5–7 minute screen recording walking through your top 3 EDA insights and demonstrating 2–3 complex SQL queries live.</p>
+      <span class="del-tag">LinkedIn · video post</span>
+    </div>
+  </div>
+
+  <div class="video-cta">
+    <div>
+      <h3>Record your LinkedIn video (5–7 min)</h3>
+      <p>Structure your walkthrough around these five beats for maximum impact:</p>
+      <div class="beats">
+        <div class="beat"><span class="beat-num">1</span>Dataset context — 30 seconds to orient viewers (rows, columns, business domain)</div>
+        <div class="beat"><span class="beat-num">2</span>Most surprising distribution finding from univariate analysis</div>
+        <div class="beat"><span class="beat-num">3</span>Live SQL demo — run Q1 (top products) and Q4 (cohort retention) on screen</div>
+        <div class="beat"><span class="beat-num">4</span>Walk through the correlation heatmap — what variables are linked?</div>
+        <div class="beat"><span class="beat-num">5</span>Present the dashboard mock-up — explain KPI choices and proposed chart types</div>
+      </div>
+    </div>
+    <div class="video-badge">
+      <span class="vb-time">5–7</span>
+      <span class="vb-label">minutes</span>
+      <a href="https://www.loom.com" target="_blank" class="btn btn-primary" style="margin-top:.75rem;font-size:11px;padding:.45rem .9rem">Loom ↗</a>
+    </div>
+  </div>
+</div>
+
+<footer>DataIntern Programme · Module 2: EDA &amp; Business Intelligence · All data is synthetic for training purposes</footer>
+
+<script>
+// Shared chart defaults
+Chart.defaults.color = '#9896b8';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.07)';
+Chart.defaults.font.family = "'JetBrains Mono', monospace";
+Chart.defaults.font.size = 10;
+
+const months = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
+const revenue = [168,172,195,210,231,248,182,196,262,238,255,271];
+const accentPurple = 'rgba(108,99,255,';
+const accentGreen = 'rgba(0,212,170,';
+const accentRed = 'rgba(255,101,132,';
+const accentAmber = 'rgba(255,184,77,';
+
+// Revenue trend
+new Chart(document.getElementById('revChart'), {
+  type:'line',
+  data:{
+    labels:months,
+    datasets:[{
+      label:'Revenue (£k)',
+      data:revenue,
+      borderColor:'#6c63ff',
+      backgroundColor:'rgba(108,99,255,0.1)',
+      fill:true,
+      tension:.4,
+      pointRadius:4,
+      pointBackgroundColor:'#6c63ff',
+      borderWidth:2
+    }]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{callback:v=>'£'+v+'k'}}}}
+});
+
+// Histogram (order value bins)
+new Chart(document.getElementById('histChart'), {
+  type:'bar',
+  data:{
+    labels:['£0-25','£25-50','£50-100','£100-200','£200-500','£500+'],
+    datasets:[{
+      label:'Orders',
+      data:[4200,9800,15600,11200,5800,1256],
+      backgroundColor:['rgba(108,99,255,0.7)','rgba(108,99,255,0.75)','rgba(108,99,255,0.85)','rgba(108,99,255,0.75)','rgba(108,99,255,0.6)','rgba(108,99,255,0.45)'],
+      borderRadius:3
+    }]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(255,255,255,0.04)'}}}}
+});
+
+// Category bar
+new Chart(document.getElementById('catChart'), {
+  type:'bar',
+  data:{
+    labels:['Electronics','Clothing','Home','Sports','Beauty','Other'],
+    datasets:[{
+      label:'Revenue (£k)',
+      data:[748,593,442,310,175,132],
+      backgroundColor:['rgba(108,99,255,0.8)','rgba(0,212,170,0.7)','rgba(255,184,77,0.7)','rgba(255,101,132,0.7)','rgba(108,99,255,0.5)','rgba(150,150,180,0.5)'],
+      borderRadius:3
+    }]
+  },
+  options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{callback:v=>'£'+v+'k'}},y:{grid:{display:false}}}}
+});
+
+// Age distribution
+new Chart(document.getElementById('ageChart'), {
+  type:'bar',
+  data:{
+    labels:['18-24','25-29','30-34','35-39','40-44','45-54','55-64','65+'],
+    datasets:[{
+      label:'Customers',
+      data:[3200,5800,7200,6400,5100,4800,3400,1900],
+      backgroundColor:'rgba(0,212,170,0.7)',
+      borderRadius:3
+    }]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(255,255,255,0.04)'}}}}
+});
+
+// Region doughnut
+new Chart(document.getElementById('regionChart'), {
+  type:'doughnut',
+  data:{
+    labels:['London','South East','North West','Midlands','Scotland','Other'],
+    datasets:[{
+      data:[28.4,19.1,14.6,12.3,9.8,15.8],
+      backgroundColor:['rgba(108,99,255,0.85)','rgba(0,212,170,0.75)','rgba(255,184,77,0.75)','rgba(255,101,132,0.7)','rgba(108,99,255,0.5)','rgba(150,150,180,0.5)'],
+      borderWidth:0,
+      hoverOffset:4
+    }]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:10,padding:8,font:{size:10}}}},cutout:'60%'}
+});
+
+// Scatter - marketing vs revenue
+new Chart(document.getElementById('scatterChart'), {
+  type:'scatter',
+  data:{
+    datasets:[{
+      label:'Month',
+      data:[{x:12,y:168},{x:14,y:172},{x:18,y:195},{x:22,y:210},{x:28,y:231},{x:35,y:248},{x:11,y:182},{x:16,y:196},{x:42,y:262},{x:38,y:238},{x:45,y:255},{x:48,y:271}],
+      backgroundColor:'rgba(108,99,255,0.7)',
+      pointRadius:6,
+      pointHoverRadius:8
+    }]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Marketing Spend (£k)',color:'#5c5a78'},grid:{color:'rgba(255,255,255,0.04)'}},y:{title:{display:true,text:'Revenue (£k)',color:'#5c5a78'},grid:{color:'rgba(255,255,255,0.04)'}}}}
+});
+
+// Bubble - age vs order value by category
+new Chart(document.getElementById('bubbleChart'), {
+  type:'bubble',
+  data:{
+    datasets:[
+      {label:'Electronics',data:[{x:38,y:142,r:14}],backgroundColor:'rgba(108,99,255,0.7)'},
+      {label:'Clothing',data:[{x:28,y:68,r:10}],backgroundColor:'rgba(0,212,170,0.7)'},
+      {label:'Home',data:[{x:42,y:95,r:9}],backgroundColor:'rgba(255,184,77,0.7)'},
+      {label:'Sports',data:[{x:31,y:82,r:7}],backgroundColor:'rgba(255,101,132,0.7)'},
+      {label:'Beauty',data:[{x:26,y:54,r:5}],backgroundColor:'rgba(150,150,180,0.6)'}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:8,padding:6,font:{size:9}}}},scales:{x:{title:{display:true,text:'Avg customer age',color:'#5c5a78'},grid:{color:'rgba(255,255,255,0.04)'}},y:{title:{display:true,text:'Avg order value (£)',color:'#5c5a78'},grid:{color:'rgba(255,255,255,0.04)'}}}}
+});
+
+// Stacked bar
+new Chart(document.getElementById('stackedChart'), {
+  type:'bar',
+  data:{
+    labels:['Electronics','Clothing','Home & Garden','Sports','Beauty'],
+    datasets:[
+      {label:'London',data:[210,148,95,72,48],backgroundColor:'rgba(108,99,255,0.85)'},
+      {label:'South East',data:[142,112,88,54,32],backgroundColor:'rgba(0,212,170,0.7)'},
+      {label:'North West',data:[98,145,72,48,28],backgroundColor:'rgba(255,184,77,0.7)'},
+      {label:'Midlands',data:[88,102,98,52,24],backgroundColor:'rgba(255,101,132,0.6)'},
+      {label:'Other',data:[210,86,89,84,43],backgroundColor:'rgba(150,150,180,0.5)'}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:8,font:{size:9}}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'rgba(255,255,255,0.04)'},ticks:{callback:v=>'£'+v+'k'}}}}
+});
+
+// HEATMAP
+const vars = ['order_value','cust_age','basket_size','days_reg','mktg_spend'];
+const corr = [
+  [1.00, 0.31,-0.08, 0.22, 0.84],
+  [0.31, 1.00, 0.14, 0.38,-0.04],
+  [-0.08,0.14, 1.00,-0.11, 0.09],
+  [0.22, 0.38,-0.11, 1.00, 0.17],
+  [0.84,-0.04, 0.09, 0.17, 1.00]
+];
+function corrColor(v){
+  if(v>=0){
+    const a=Math.abs(v);
+    const r=Math.round(108-a*80),g=Math.round(99-a*60),b=Math.round(255-a*40);
+    return `rgb(${r},${g},${b})`;
+  } else {
+    const a=Math.abs(v);
+    const r=Math.round(80+a*175),g=Math.round(30+a*10),b=Math.round(60+a*20);
+    return `rgb(${r},${g},${b})`;
+  }
+}
+const tbody=document.getElementById('heatmapBody');
+vars.forEach((row,i)=>{
+  const tr=document.createElement('tr');
+  const th=document.createElement('td');
+  th.className='hm-label';th.textContent=row;tr.appendChild(th);
+  corr[i].forEach((v,j)=>{
+    const td=document.createElement('td');
+    td.style.background=corrColor(v);
+    td.style.color=Math.abs(v)>0.4?'#fff':'rgba(255,255,255,0.6)';
+    td.textContent=v.toFixed(2);
+    tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+});
+
+// Mini charts for dashboard mockup
+new Chart(document.getElementById('miniRevChart'), {
+  type:'line',
+  data:{labels:months,datasets:[{data:revenue,borderColor:'#6c63ff',backgroundColor:'rgba(108,99,255,0.15)',fill:true,tension:.4,pointRadius:0,borderWidth:1.5}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false}}}
+});
+new Chart(document.getElementById('miniCatChart'), {
+  type:'doughnut',
+  data:{
+    labels:['Electronics','Clothing','Home','Sports','Beauty'],
+    datasets:[{data:[31.2,24.7,18.4,12.9,12.8],backgroundColor:['rgba(108,99,255,0.85)','rgba(0,212,170,0.75)','rgba(255,184,77,0.75)','rgba(255,101,132,0.7)','rgba(150,150,180,0.5)'],borderWidth:0}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'65%'}
+});
+</script>
+</body>
+</html>
